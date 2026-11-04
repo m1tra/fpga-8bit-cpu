@@ -7,7 +7,7 @@ module rom (
     logic [7:0] memory [0:255];
 
     initial begin
-        $readmemh("programs/rom.hex", memory);
+        $readmemh("data/rom.hex", memory);
     end
 
     always_ff @(posedge clk) begin
