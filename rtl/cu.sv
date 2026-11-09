@@ -62,6 +62,21 @@ module cu (
     always_comb begin 
 
         next_state = state;
+
+        mem_we     = 1'b0;
+        mem_req    = 1'b0;
+        operation  = 3'b000;
+
+        ld_pc      = 1'b0;
+        ld_acc     = 1'b0;
+        ld_ir      = 1'b0;
+        ld_operand = 1'b0;
+        ld_flags   = 1'b0;
+        ld_in      = 1'b0;
+        ld_out     = 1'b0;
+
+        sel_acc    = 2'b00;
+        sel_pc     = 1'b0;
         
         case (state)
         
@@ -90,10 +105,12 @@ module cu (
 
             OP_LATCH: begin 
 
+                ld_operand = 1'b1;
                 sel_pc = 1'b1;
-                ld_pc = 1'b1;              
+                ld_pc = 1'b1;
 
                 next_state = EXECUTION;
+
             end
 
             EXECUTION: begin 
@@ -101,8 +118,18 @@ module cu (
 
                     ADD: 
                         begin
+                            mem_req = 1'b1;
+                            mem_we = 1'b0;
+                            operation = 3'b000;
+                            sel_acc = 2'b00; // check: линия из mem
 
-                        end 
+                            if (mem_ready) begin
+                                ld_acc = 1'b1;
+                                ld_flags = 1'b1;
+                                next_state = IN_FETCH;
+                            end
+                                
+                        end
 
                 endcase
             
