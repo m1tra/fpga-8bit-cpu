@@ -47,14 +47,17 @@ module cu (
         IN    = 8'b00010000,
         OUT   = 8'b00010001;
 
-    localparam logic [1:0]
-        IN_FETCH = 2'b00,
-        OP_FETCH = 2'b01,
-        EXECUTION = 2'b10,
-        HALTED = 2'b11;
+    localparam logic [2:0]
+        IN_FETCH = 3'b000,
+        IN_LATCH = 3'b001,
+        OP_FETCH = 3'b010,
+        OP_LATCH = 3'b011,
+        EXECUTION = 3'b100,
+        HALTED = 3'b101;
 
-    logic [1:0] state;
-    logic [1:0] next_state;
+    logic [2:0] state;
+    logic [2:0] next_state;
+    
 
     always_comb begin 
 
@@ -63,11 +66,34 @@ module cu (
         case (state)
         
             IN_FETCH: begin 
-            
+                next_state = IN_LATCH;
+            end
+
+            IN_LATCH: begin 
+
+                ld_ir = 1'b1;
+                sel_pc = 1'b1;
+                ld_pc = 1'b1;
+
+                next_state = OP_FETCH;
+
             end
 
             OP_FETCH: begin 
-            
+                case (ir)
+
+                    NOP, HALT: next_state = EXECUTION;
+                    default:   next_state = OP_LATCH;
+
+                endcase
+            end
+
+            OP_LATCH: begin 
+
+                sel_pc = 1'b1;
+                ld_pc = 1'b1;              
+
+                next_state = EXECUTION;
             end
 
             EXECUTION: begin 
