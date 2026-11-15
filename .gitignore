@@ -4,4 +4,7 @@
 /build/
 *.vcd
 
+
 todo
+
+/cpu_sim

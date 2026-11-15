@@ -60,7 +60,7 @@ module cu (
     logic [2:0] state;
     logic [2:0] next_state;
 
-    assign halted = (state == HALTED)
+    assign halted = (state == HALTED);
     
 
     always_comb begin 
@@ -204,10 +204,6 @@ module cu (
 
                     HALT: 
                         begin
-                            
-                            if (reset) begin
-                                next_state = IN_FETCH;
-                            end
 
                             next_state = HALTED;
                                 

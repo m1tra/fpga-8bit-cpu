@@ -1,4 +1,4 @@
-module top (
+module top_cpu (
     input  logic       clk,
     input  logic       reset,
 
