@@ -121,7 +121,7 @@ module cu (
                             mem_req = 1'b1;
                             mem_we = 1'b0;
                             operation = 3'b000;
-                            sel_acc = 2'b00; // check: линия из mem
+                            sel_acc = 2'b11; // линия из алу
 
                             if (mem_ready) begin
                                 ld_acc = 1'b1;
@@ -131,12 +131,90 @@ module cu (
                                 
                         end
 
+                    SUB: 
+                        begin
+                            mem_req = 1'b1;
+                            mem_we = 1'b0;
+                            operation = 3'b001;
+                            sel_acc = 2'b11;
+
+                            if (mem_ready) begin
+                                ld_acc = 1'b1;
+                                ld_flags = 1'b1;
+                                next_state = IN_FETCH;
+                            end
+                                
+                        end
+
+                    LOAD: 
+                        begin
+                            mem_req = 1'b1;
+                            mem_we = 1'b0;
+                            sel_acc = 2'b00; // mem линия
+
+                            if (mem_ready) begin
+                                ld_acc = 1'b1;
+                                next_state = IN_FETCH;
+                            end
+                                
+                        end
+
+                    STORE: 
+                        begin
+                            mem_req = 1'b1;
+                            mem_we = 1'b1;
+
+                            if (mem_ready) begin
+                                
+                                next_state = IN_FETCH;
+                            end
+                                
+                        end
+
+                    LDI: 
+                        begin
+                            
+                            sel_acc = 2'b10;
+                            ld_acc = 1'b1;
+                                
+                            next_state = IN_FETCH;
+                                
+                        end
+
+                    JUMP: 
+                        begin
+                            
+                            sel_pc = 1'b0;
+                            ld_pc = 1'b1;
+                                
+                            next_state = IN_FETCH;
+                                
+                        end
+
+                    NOP: 
+                        begin
+                            
+                            next_state = IN_FETCH;
+                                
+                        end
+
+                    HALT: 
+                        begin
+                            
+                            if (reset) begin
+                                next_state = IN_FETCH;
+                            end
+
+                            next_state = HALTED;
+                                
+                        end
+
                 endcase
             
             end
             
             HALTED: begin 
-            
+                
             end    
         endcase
 
