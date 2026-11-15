@@ -24,7 +24,9 @@ module cu (
     output logic       ld_out,
 
     output logic [1:0] sel_acc,
-    output logic       sel_pc
+    output logic       sel_pc,
+
+    output logic       halted
 );
 
     localparam logic [7:0]
@@ -57,6 +59,8 @@ module cu (
 
     logic [2:0] state;
     logic [2:0] next_state;
+
+    assign halted = (state == HALTED)
     
 
     always_comb begin 
@@ -208,6 +212,8 @@ module cu (
                             next_state = HALTED;
                                 
                         end
+
+                    default: next_state = HALTED;
 
                 endcase
             
