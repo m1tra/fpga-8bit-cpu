@@ -36,9 +36,9 @@ module alu_tb;
             C === 1'b0 && V === 1'b0 &&
             Z === 1'b0 && N === 1'b0) 
             begin
-                $display("SUCCESS: test passed");
+                $display("PASS: test passed");
             end else begin
-                $error("FAIL: result=%0d C=%b V=%b Z=%b N=%b",
+                $error("WRONG: result=%0d C=%b V=%b Z=%b N=%b",
                         result, C, V, Z, N);
             end
 

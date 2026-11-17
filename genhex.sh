@@ -1,0 +1,1 @@
+python parser/parser.py "$1" data/rom.hex
