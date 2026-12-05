@@ -10,7 +10,7 @@ module top_cpu_tb;
 
     logic       halted;
 
-    logic [7:0] expected_acc;
+    string rom_file;
 
     top_cpu TOP_CPU (
         .clk      (clk),
@@ -23,8 +23,11 @@ module top_cpu_tb;
 
     initial begin
 
+        if (!$value$plusargs("ROM=%s", rom_file))
+            $fatal(1, "Missing +ROM=<file>");
+
         #1;
-        $readmemh("tests/hex/rom_in_out.hex", TOP_CPU.u_rom.memory);
+        $readmemh(rom_file, TOP_CPU.u_rom.memory);
 
         $dumpfile("cpu.vcd");
         $dumpvars(0, top_cpu_tb);
