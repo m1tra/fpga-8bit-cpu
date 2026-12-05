@@ -1,0 +1,5 @@
+ldi 5
+store 0x00
+ldi 7
+add 0x00 
+halt

@@ -10,6 +10,9 @@ module top_cpu_tb;
 
     logic       halted;
 
+    string rom_file;
+    logic [7:0] expected_acc;
+
     top_cpu TOP_CPU (
         .clk      (clk),
         .reset    (reset),
@@ -20,6 +23,14 @@ module top_cpu_tb;
     always #5 clk = ~clk;
 
     initial begin
+
+        if (!$value$plusargs("ROM=%s", rom_file))
+            $fatal(1, "Missing +ROM=<file>");
+        if (!$value$plusargs("EXPECT_ACC=%h", expected_acc))
+            $fatal(1, "Missing +EXPECT_ACC=<hex>");
+
+        #1;
+        $readmemh(rom_file, TOP_CPU.u_rom.memory);
 
         $dumpfile("cpu.vcd");
         $dumpvars(0, top_cpu_tb);
@@ -34,11 +45,11 @@ module top_cpu_tb;
             #1;
 
             if (halted === 1'b1) begin
-                if (TOP_CPU.acc !== 8'd12)
-                    $fatal(1, "Wrong ACC: expected 12, got %h",
-                           TOP_CPU.acc);
-
-                $display("PASS: ACC = 12, CPU halted");
+                if (TOP_CPU.acc !== expected_acc)
+                    $fatal(1, "Wrong ACC: expected %h, got %h",
+                           expected_acc, TOP_CPU.acc);
+                
+                $display("PASS: ACC = %h, CPU halted", TOP_CPU.acc);
                 $finish;
             end
         end
