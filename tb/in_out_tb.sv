@@ -1,0 +1,53 @@
+`timescale 1ns/1ps
+
+module top_cpu_tb;
+
+    logic       clk = 0;
+    logic       reset = 1;
+
+    logic [7:0] in_data = 8'b1010_0101;
+    logic [7:0] out_data;
+
+    logic       halted;
+
+    logic [7:0] expected_acc;
+
+    top_cpu TOP_CPU (
+        .clk      (clk),
+        .reset    (reset),
+        .in_data  (in_data),
+        .out_data (out_data),
+        .halted   (halted)
+    );
+    always #5 clk = ~clk;
+
+    initial begin
+
+        #1;
+        $readmemh("tests/hex/rom_in_out.hex", TOP_CPU.u_rom.memory);
+
+        $dumpfile("cpu.vcd");
+        $dumpvars(0, top_cpu_tb);
+
+        repeat (2) @(posedge clk);
+
+        @(negedge clk);
+        reset = 0;
+
+        repeat (200) begin
+            @(posedge clk);
+            #1;
+
+            if (halted === 1'b1) begin
+                if (out_data !== in_data)
+                    $fatal(1, "WRONG");
+                
+                $display("PASS, CPU halted");
+                $finish;
+            end
+        end
+
+        $fatal(1, "Timeout: CPU did not halt");
+    end
+
+endmodule

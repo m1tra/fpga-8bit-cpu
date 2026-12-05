@@ -285,6 +285,25 @@ module cu (
                             next_state = IN_FETCH;
                         end
 
+                    IN: 
+                        begin
+                            
+                            ld_in = 1'b1;
+                            sel_acc =2'b01;
+                            ld_acc = 1'b1;
+
+                            next_state = IN_FETCH;
+                                
+                        end
+                        
+                    OUT: 
+                        begin
+                            
+                            ld_out = 1'b1;
+
+                            next_state = IN_FETCH;
+                                
+                        end
                     NOP: 
                         begin
                             

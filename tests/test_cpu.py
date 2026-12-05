@@ -16,9 +16,13 @@ CASES = [
     ("rom_bec.hex", "42"),
     ("rom_benc.hex", "42"),
     ("rom_bev.hex", "42"),
+    ("rom_bev_not_taken.hex", "EE"),
     ("rom_benv.hex", "42"),
+    ("rom_benv_not_taken.hex", "EE"),
     ("rom_ben.hex", "42"),
+    ("rom_ben_not_taken.hex", "EE"),
     ("rom_benn.hex", "42"),
+    ("rom_benn_not_taken.hex", "EE"),
 ]
 
 
@@ -36,4 +40,14 @@ def test_cpu_program(hex_file, expected_acc):
         text=True,
     )
 
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_in_out():
+    result = subprocess.run(
+        ["bash", "./run_io_tb.sh"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 0, result.stdout + result.stderr
