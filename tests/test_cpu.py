@@ -10,6 +10,15 @@ CASES = [
     ("rom_add.hex", "0C"),
     ("rom_sub.hex", "03"),
     ("rom_load_store.hex", "05"),
+    ("rom_jump.hex", "00"),
+    ("rom_bez.hex", "42"),
+    ("rom_benz.hex", "42"),
+    ("rom_bec.hex", "42"),
+    ("rom_benc.hex", "42"),
+    ("rom_bev.hex", "42"),
+    ("rom_benv.hex", "42"),
+    ("rom_ben.hex", "42"),
+    ("rom_benn.hex", "42"),
 ]
 
 

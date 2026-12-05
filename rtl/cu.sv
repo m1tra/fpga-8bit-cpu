@@ -195,6 +195,96 @@ module cu (
                                 
                         end
 
+                    BEC:
+                        begin
+                                                    
+                            if (C == 1) begin
+                                sel_pc = 1'b0;
+                                ld_pc = 1'b1;
+                                
+                            end
+                            
+                            next_state = IN_FETCH;
+
+                        end
+
+                    BENC:
+                        begin
+                            if (C == 0) begin
+                                sel_pc = 1'b0;
+                                ld_pc = 1'b1;
+                                
+                            end
+                            
+                            next_state = IN_FETCH;
+                        end
+
+                    BEV:
+                        begin
+                            if (V == 1) begin
+                                sel_pc = 1'b0;
+                                ld_pc = 1'b1;
+                                
+                            end
+                            
+                            next_state = IN_FETCH;
+                        end
+
+                    BENV:
+                        begin
+                            if (V == 0) begin
+                                sel_pc = 1'b0;
+                                ld_pc = 1'b1;
+                                
+                            end
+                            
+                            next_state = IN_FETCH;
+                        end
+
+                    BEZ:
+                        begin
+                            if (Z == 1) begin
+                                sel_pc = 1'b0;
+                                ld_pc = 1'b1;
+                                
+                            end
+                            
+                            next_state = IN_FETCH;
+                        end
+
+                    BENZ:
+                        begin
+                            if (Z == 0) begin
+                                sel_pc = 1'b0;
+                                ld_pc = 1'b1;
+                                
+                            end
+                            
+                            next_state = IN_FETCH;
+                        end
+
+                    BEN:
+                        begin
+                            if (N == 1) begin
+                                sel_pc = 1'b0;
+                                ld_pc = 1'b1;
+                                
+                            end
+                            
+                            next_state = IN_FETCH;
+                        end
+
+                    BENN:
+                        begin
+                            if (N == 0) begin
+                                sel_pc = 1'b0;
+                                ld_pc = 1'b1;
+                                
+                            end
+                            
+                            next_state = IN_FETCH;
+                        end
+
                     NOP: 
                         begin
                             
