@@ -9,4 +9,5 @@ todo
 
 /cpu_sim
 
-/test.asm
+__pycache__/
+.pytest_cache/

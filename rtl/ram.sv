@@ -11,10 +11,6 @@ module ram (
 
     logic [7:0] memory [0:255];
 
-    initial begin
-        $readmemh("data/ram.hex", memory);
-    end
-    
     always_ff @(posedge clk) begin
 
         if (mem_req) begin
