@@ -7,7 +7,7 @@ module tm1638;
 
     logic [7:0] in_data = 8'hA5;
 
-    logic STB, tm_clk, DIO;
+    logic STB, tm_clk, DIO, done;
     logic [7:0] received;
     integer bit_count;
 
@@ -15,8 +15,10 @@ module tm1638;
         .clk   (clk),
         .rst   (reset),
         .data  (in_data),
-        .start (1'b0),
+        .start (1'b1),
+        .end_tr (1'b1),
         .STB   (STB),
+        .done (done),
         .CLK   (tm_clk),
         .DIO   (DIO)
     );
