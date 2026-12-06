@@ -50,7 +50,7 @@ def test_cpu_program(asm_file, expected_acc, tmp_path):
     result = subprocess.run(
         [
             "bash",
-            "./run_tb.sh",
+            "./scripts/run_tb.sh",
             f"+ROM={hex_file}",
             f"+EXPECT_ACC={expected_acc}",
         ],
@@ -67,7 +67,7 @@ def test_in_out(tmp_path):
     assemble_program("in_out.asm", hex_file)
 
     result = subprocess.run(
-        ["bash", "./run_io_tb.sh", f"+ROM={hex_file}"],
+        ["bash", "./scripts/run_io_tb.sh", f"+ROM={hex_file}"],
         cwd=ROOT,
         capture_output=True,
         text=True,
