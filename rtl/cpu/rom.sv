@@ -6,6 +6,10 @@ module rom (
 
     logic [7:0] memory [0:255];
 
+    initial begin
+        $readmemh("build/counter.hex", memory);
+    end
+
     always_ff @(posedge clk) begin
         data_out <= memory[addr];
     end
