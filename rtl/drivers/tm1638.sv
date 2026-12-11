@@ -3,14 +3,17 @@ module TM1638 #(
 )(
     input  logic       clk,
     input  logic       rst,
-    input  logic [7:0] data,
+    input  logic [7:0] tx_data,
     input  logic       start,
     input  logic       end_tr,
+    input  logic       read,
+
+    inout  logic       DIO,
 
     output logic       STB,
     output logic       CLK,
-    output logic       DIO,
-    output logic       done
+    output logic       done,
+    output logic [7:0] rx_data
 );
 
     localparam logic [2:0]
@@ -18,13 +21,19 @@ module TM1638 #(
         CLK_LOW = 3'b001,
         CLK_HIGH = 3'b010,
         END_TRANSACTION = 3'b011,
-        STB_HIGH = 3'b100;
+        STB_HIGH = 3'b100,
+        PREPARE  = 3'b101;
 
     logic [3:0] state;
     logic [2:0] bit_index;
     logic [7:0] byte_reg;
     logic       end_tr_reg;
 
+    logic read_reg;
+
+    logic dio_out;
+
+    assign DIO = read_reg ? 1'bz : dio_out;
     
     localparam integer TIMER_WIDTH = $clog2(HALF_PERIOD);
     logic [TIMER_WIDTH-1:0] timer;
@@ -54,9 +63,12 @@ module TM1638 #(
             byte_reg <= 8'b0;
             end_tr_reg <= 1'b0;
 
-            STB <= 1'b0;
+            read_reg <= 1'b1;
+            rx_data  <= '0;
+
+            STB <= 1'b1;
             CLK <= 1'b0;
-            DIO <= 1'b0;
+            dio_out <= 1'b0;
             done <= 1'b0;
         end
         else begin
@@ -64,31 +76,44 @@ module TM1638 #(
             case (state)
                 START_TRANSACTION: begin
                     if (start) begin
-                        byte_reg <= data;
+                        byte_reg <= tx_data;
                         end_tr_reg <= end_tr;
                         bit_index <= 'b0;
+                        
+                        read_reg <= read;
 
                         STB <= 1'b0;
-                        CLK <= 1'b0;
-                        DIO <= data[0];
-                        state <= CLK_LOW;                        
+                        dio_out <= tx_data[0];
+                        state <= PREPARE;                      
+                    end
+                end
+                PREPARE: begin
+                    if (tick) begin
+                        CLK   <= 1'b0;
+                        state <= CLK_LOW;
                     end
                 end
                 CLK_LOW: begin
                     if (tick) begin
+                        if (read_reg)
+                            rx_data[bit_index] <= DIO;
+
                         CLK <= 1'b1;
                         state <= CLK_HIGH;
                     end
                 end
                 CLK_HIGH: begin
                     if (tick) begin
-                        CLK<=1'b0;
+        
                         if (bit_index == 3'd7) begin
                             state <= END_TRANSACTION;
                         end
                         else begin
+                            CLK<=1'b0;
                             bit_index <= bit_index + 3'd1;
-                            DIO <= byte_reg[bit_index + 3'd1];
+                            
+                            if (!read_reg)
+                                dio_out <= byte_reg[bit_index + 3'd1];
                             state <= CLK_LOW;
                         end
                     end

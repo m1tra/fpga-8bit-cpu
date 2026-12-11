@@ -12,7 +12,9 @@ module alu (
     
     localparam logic [2:0] 
         ADD_ALU = 3'b000,
-        SUB_ALU = 3'b001;
+        SUB_ALU = 3'b001,
+        PASS_MEM = 3'b010,
+        PASS_ACC = 3'b011;
 
     logic       is_sub;
     logic [7:0] adder_right;
@@ -49,6 +51,19 @@ module alu (
                     V = adder_v;
                 end
 
+            PASS_MEM:
+                begin
+                    result = right_value;
+                    C = 1'b0;
+                    V = 1'b0;
+                end
+
+            PASS_ACC:
+                begin
+                    result = left_value;
+                    C = 1'b0;
+                    V = 1'b0;
+                end
 
             default: 
                 begin

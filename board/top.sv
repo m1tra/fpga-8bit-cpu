@@ -3,7 +3,7 @@ module top (
     input  logic reset,
     output logic STB,
     output logic TM_CLK,
-    output logic DIO
+    inout wire  DIO
 );
     logic [7:0] cpu_out;
     logic [7:0] cpu_in;
@@ -22,7 +22,8 @@ module top (
     top_tm1638 display (
         .clk    (clk),
         .reset  (reset),
-        .data   (cpu_out),
+        .tx_data   (cpu_out),
+        .rx_data   (cpu_in),
         .STB    (STB),
         .TM_CLK (TM_CLK),
         .DIO    (DIO)

@@ -291,6 +291,8 @@ module cu (
                             ld_in = 1'b1;
                             sel_acc =2'b01;
                             ld_acc = 1'b1;
+                            operation = 3'b011;
+                            ld_flags = 1'b1;
 
                             next_state = IN_FETCH;
                                 
