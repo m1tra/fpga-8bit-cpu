@@ -12,13 +12,15 @@ DRIVERS = ROOT / "rtl" / "drivers"
 @pytest.mark.parametrize(
     "bench,sources",
     [
+        ("alu_tb", [CPU / "alu.sv", CPU / "common" / "adder.sv"]),
         ("seven_segment_tb", [DRIVERS / "seven_segment.sv"]),
+        ("tm1638_tb", [DRIVERS / "tm1638.sv"]),
         (
             "top_tm1638_tb",
             [ROOT / "board" / "top.sv", *CPU.rglob("*.sv"), *DRIVERS.glob("*.sv")],
         ),
     ],
-    ids=["seven_segment", "board"],
+    ids=["alu", "seven_segment", "tm1638", "board"],
 )
 def test_rtl(bench, sources, tmp_path):
     if bench == "top_tm1638_tb":

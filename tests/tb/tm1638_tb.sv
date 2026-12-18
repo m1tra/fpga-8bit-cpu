@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module tm1638;
+module tm1638_tb;
 
     logic       clk = 0;
     logic       reset = 1;
@@ -14,7 +14,8 @@ module tm1638;
     TM1638 dut (
         .clk   (clk),
         .rst   (reset),
-        .data  (in_data),
+        .tx_data (in_data),
+        .read  (1'b0),
         .start (1'b1),
         .end_tr (1'b1),
         .STB   (STB),
