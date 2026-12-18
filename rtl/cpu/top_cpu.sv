@@ -4,6 +4,7 @@ module top_cpu (
 
     input  logic[7:0]  in_data,
     output logic[7:0]  out_data,
+    output logic[7:0]  seg_data,
 
     output logic       halted
 );
@@ -148,10 +149,15 @@ module top_cpu (
 
     always_ff @(posedge clk) begin
         if (reset) begin
-            out_data <= 8'b00000000;
+            out_data <= '0;
+            seg_data <= '0;
         end
         else if (ld_out) begin
-            out_data <= acc;
+            case (operand)
+                8'd0: out_data <= acc;
+                8'd1: seg_data <= acc;
+                default: ;
+            endcase
         end
     end
 

@@ -16,5 +16,5 @@ jobs:
       - name: Install pytest
         run: pip install pytest
 
-      - name: Run CPU tests
-        run: pytest tests/test_cpu.py -v
+      - name: Run CPU and RTL tests
+        run: python -m pytest tests -v

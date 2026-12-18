@@ -6,16 +6,16 @@ module top (
     inout wire  DIO
 );
     logic [7:0] cpu_out;
+    logic [7:0] seg_data;
     logic [7:0] cpu_in;
     logic halted;
-
-    assign cpu_in = 8'h00;
 
     top_cpu cpu (
         .clk      (clk),
         .reset    (reset),
         .in_data  (cpu_in),
         .out_data (cpu_out),
+        .seg_data (seg_data),
         .halted   (halted)
     );
 
@@ -23,6 +23,7 @@ module top (
         .clk    (clk),
         .reset  (reset),
         .tx_data   (cpu_out),
+        .seg_data  (seg_data),
         .rx_data   (cpu_in),
         .STB    (STB),
         .TM_CLK (TM_CLK),

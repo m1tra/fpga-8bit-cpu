@@ -2,6 +2,7 @@ module top_tm1638 (
     input  logic       clk,
     input  logic       reset,
     input  logic [7:0] tx_data,
+    input  logic [7:0] seg_data,
 
     output logic [7:0] rx_data,
     output logic       STB,
@@ -25,10 +26,13 @@ module top_tm1638 (
     logic [2:0] phase;
     logic [1:0] state;
 
-    logic [2:0] led_index;
+    logic [3:0] display_addr;
     logic [1:0] rx_index;
 
-    logic [7:0] byte_reg;
+    logic [7:0] led_frame, seg_frame;
+    logic [7:0] hundreds, tens, ones;
+    wire led_address = display_addr[0];
+    wire led_on = led_frame[display_addr[3:1]];
     logic [7:0] send_byte;
     logic [7:0] received_byte;
 
@@ -38,6 +42,13 @@ module top_tm1638 (
     logic tx_end_tr;
     logic tx_done;
     logic read_mode;
+
+    seven_segment digits (
+        .value    (seg_frame),
+        .hundreds (hundreds),
+        .tens     (tens),
+        .ones     (ones)
+    );
 
     TM1638 tm1638 (
         .clk     (clk),
@@ -55,10 +66,11 @@ module top_tm1638 (
 
     always_ff @(posedge clk) begin
         if (reset) begin
-            byte_reg  <= tx_data;
+            led_frame <= '0;
+            seg_frame <= '0;
             state     <= SEND;
             phase     <= PH_MODE;
-            led_index <= '0;
+            display_addr <= '0;
             rx_index  <= '0;
             tx_start  <= 1'b0;
             rx_data   <= '0;
@@ -84,17 +96,17 @@ module top_tm1638 (
                             end
 
                             PH_ADDR: begin
+                                display_addr <= '0;
                                 phase <= PH_DATA;
                                 state <= SEND;
                             end
 
                             PH_DATA: begin
-                                if (led_index == 3'd7) begin
+                                if (display_addr == 4'hF) begin
                                     phase <= PH_DISPLAY;
                                 end
                                 else begin
-                                    led_index <= led_index + 3'd1;
-                                    phase     <= PH_ADDR;
+                                    display_addr <= display_addr + 4'd1;
                                 end
 
                                 state <= SEND;
@@ -139,9 +151,9 @@ module top_tm1638 (
                 end
 
                 CHECK: begin
-                    if (byte_reg != tx_data) begin
-                        byte_reg  <= tx_data;
-                        led_index <= '0;
+                    if (led_frame != tx_data || seg_frame != seg_data) begin
+                        led_frame <= tx_data;
+                        seg_frame <= seg_data;
                         phase     <= PH_MODE;
                     end
                     else begin
@@ -163,16 +175,27 @@ module top_tm1638 (
 
         case (phase)
             PH_MODE: begin
-                send_byte = 8'h44;
+                send_byte = 8'h40;
             end
 
             PH_ADDR: begin
-                send_byte = 8'hC1 + {4'b0, led_index, 1'b0};
+                send_byte = 8'hC0;
                 tx_end_tr = 1'b0;
             end
 
             PH_DATA: begin
-                send_byte = {7'b0, byte_reg[led_index]};
+                tx_end_tr = (display_addr == 4'hF);
+                if (led_address) begin
+                    send_byte = {7'b0, led_on};
+                end
+                else begin
+                    case (display_addr)
+                        4'hA: send_byte = hundreds;
+                        4'hC: send_byte = tens;
+                        4'hE: send_byte = ones;
+                        default: send_byte = 8'h00;
+                    endcase
+                end
             end
 
             PH_DISPLAY: begin
